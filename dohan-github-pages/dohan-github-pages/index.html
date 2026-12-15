@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d98f8b">
+  <title>DOHAN — 1st Anniversary Café</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root { --rose:#d98f8b; --wine:#71343d; --cream:#f5e9d8; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; background:var(--cream); }
+    body { color:var(--wine); font-family:Georgia,"Times New Roman",serif; overflow-x:hidden; }
+    #app { min-height:100vh; display:flex; justify-content:center; align-items:flex-start; }
+    .page { position:relative; width:min(100vw,1920px); line-height:0; background:var(--cream); }
+    .page-image { display:block; width:100%; height:auto; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+    /* Transparent navigation hotspots: no selection tint, outline, or hover silhouette. */
+    .hotspot { position:absolute; z-index:5; display:block; background:transparent; border:0; outline:0; box-shadow:none; -webkit-tap-highlight-color:transparent; }
+    .hotspot:hover,.hotspot:focus,.hotspot:focus-visible,.hotspot:active { background:transparent; outline:0; box-shadow:none; }
+    .logo-link { left:6.4%; top:0; width:13.5%; height:9.8%; }
+    .about-link { left:57.5%; top:0; width:11.7%; height:9.6%; }
+    .menu-link { left:72.7%; top:0; width:11.7%; height:9.6%; }
+    .map-link { left:86.4%; top:0; width:11.7%; height:9.6%; }
+    .home-button {
+      position:absolute; z-index:8; left:2.2%; bottom:2.1%;
+      display:flex; align-items:center; gap:9px; padding:11px 18px;
+      border:1px solid rgba(113,52,61,.32); border-radius:999px;
+      background:rgba(255,248,239,.94); color:var(--wine);
+      font:600 14px/1.1 Arial,sans-serif; text-decoration:none;
+      box-shadow:0 3px 12px rgba(75,35,38,.10);
+      transition:background .18s ease, transform .18s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .home-button:hover { background:#fffaf3; transform:translateY(-1px); }
+    .home-button svg { width:16px; height:16px; }
+    #map-overlay {
+      display:none; position:absolute; z-index:3;
+      left:6.25%; top:16.0%; width:42.55%; height:66.6%;
+      overflow:hidden; border-radius:34px;
+      background:#eadfce; box-shadow:0 3px 16px rgba(64,39,32,.10);
+    }
+    #map { width:100%; height:100%; cursor:grab; }
+    #map:active { cursor:grabbing; }
+    .leaflet-container { font-family:Arial,sans-serif; }
+    .leaflet-control-attribution { font-size:9px !important; }
+    .wine-pin {
+      width:30px; height:40px; position:relative;
+      filter:drop-shadow(0 2px 3px rgba(49,20,25,.3));
+    }
+    .wine-pin svg { width:30px; height:40px; display:block; }
+    .map-zoom-slider {
+      position:absolute; z-index:700; right:12px; bottom:14px;
+      width:42px; height:154px; padding:10px 7px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+      background:rgba(255,250,244,.96); border:1px solid rgba(113,52,61,.2);
+      border-radius:18px; box-shadow:0 2px 10px rgba(60,30,30,.14);
+    }
+    .map-zoom-slider input {
+      writing-mode:vertical-lr; direction:rtl; appearance:slider-vertical;
+      width:18px; height:96px; accent-color:var(--wine); cursor:pointer;
+    }
+    .map-zoom-slider button {
+      width:26px; height:24px; padding:0; border:0; border-radius:50%;
+      background:#f1dfd7; color:var(--wine); font-size:18px; line-height:1; cursor:pointer;
+    }
+    .map-zoom-slider button:hover { background:#e8c9c2; }
+    .leaflet-popup-content-wrapper { border-radius:12px; }
+    .leaflet-popup-content { margin:10px 13px; line-height:1.5; color:#56343a; }
+    .map-note {
+      position:absolute; z-index:700; left:12px; bottom:12px;
+      padding:7px 10px; border-radius:10px;
+      background:rgba(255,250,244,.92); color:#6b4c48;
+      font:11px/1.35 Arial,sans-serif; pointer-events:none;
+    }
+    @media(max-width:700px) {
+      .home-button { left:2%; bottom:1.4%; padding:8px 12px; font-size:11px; gap:6px; }
+      .home-button svg { width:13px; height:13px; }
+      #map-overlay { border-radius:16px; }
+      .map-zoom-slider { right:6px; bottom:8px; transform:scale(.82); transform-origin:bottom right; }
+      .map-note { left:6px; bottom:7px; font-size:8px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .home-button { transition:none; } }
+  </style>
+</head>
+<body>
+<main id="app">
+  <section class="page" id="page" aria-label="DOHAN 1st Anniversary Café">
+    <img class="page-image" id="page-image" src="assets/home.webp" alt="DOHAN 1st Anniversary Café 메인 페이지">
+    <a class="hotspot logo-link" href="#profile" data-page="profile" aria-label="DOHAN 프로필"></a>
+    <a class="hotspot about-link" href="#about" data-page="about" aria-label="ABOUT"></a>
+    <a class="hotspot menu-link" href="#menu" data-page="menu" aria-label="MENU"></a>
+    <a class="hotspot map-link" href="#map" data-page="map" aria-label="MAP"></a>
+
+    <a class="home-button" id="home-button" href="#home" data-page="home" aria-label="메인 페이지로 이동" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 10.8 12 3l9 7.8M5.5 9.8V21h13V9.8M9.5 21v-6.5h5V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      HOME
+    </a>
+
+    <div id="map-overlay" aria-label="대전광역시 중구 은행동 위치 지도">
+      <div id="map"></div>
+      <div class="map-note">드래그로 이동 · 휠 또는 슬라이더로 확대/축소</div>
+      <div class="map-zoom-slider" aria-label="지도 확대 및 축소">
+        <button type="button" id="zoom-in" aria-label="확대">+</button>
+        <input type="range" id="zoom-range" min="14" max="20" step="1" value="18" aria-label="지도 확대 수준">
+        <button type="button" id="zoom-out" aria-label="축소">−</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(() => {
+  const images = {
+    home: "assets/home.webp",
+    profile: "assets/profile.webp",
+    about: "assets/about.webp",
+    menu: "assets/menu.webp",
+    map: "assets/map-background.webp"
+  };
+  const labels = { home:"메인 페이지", profile:"DOHAN 프로필", about:"ABOUT", menu:"MENU", map:"MAP" };
+  const pageImage = document.getElementById("page-image");
+  const homeButton = document.getElementById("home-button");
+  const mapOverlay = document.getElementById("map-overlay");
+  let map = null;
+  let marker = null;
+  const destination = [36.328479, 127.4294053];
+
+  const wineIcon = L.divIcon({
+    className: "",
+    html: '<div class="wine-pin"><svg viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg"><path d="M15 1.8C7.8 1.8 2.5 7.2 2.5 14.1c0 9.2 12.5 24 12.5 24s12.5-14.8 12.5-24C27.5 7.2 22.2 1.8 15 1.8Z" fill="#71343d" stroke="#fff4e8" stroke-width="1.5"/><circle cx="15" cy="14" r="5.2" fill="#f5e9d8"/><path d="M12.1 14h5.8M15 11.1v5.8" stroke="#71343d" stroke-width="1.2" stroke-linecap="round"/></svg></div>',
+    iconSize: [30,40], iconAnchor: [15,39], popupAnchor: [0,-35]
+  });
+
+  function initMap() {
+    if (map || !window.L) return;
+    map = L.map("map", { zoomControl:true, scrollWheelZoom:true, doubleClickZoom:true })
+      .setView(destination, 18);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom:20,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }).addTo(map);
+    marker = L.marker(destination, { icon:wineIcon }).addTo(map);
+    marker.bindPopup('<strong style="color:#71343d">DOHAN 1st Anniversary Café</strong><br>대전광역시 중구 은행동 65-5<br><span style="font-size:12px;color:#806b63">대종로480번길 53, 3층</span>').openPopup();
+    map.on("zoomend", () => { document.getElementById("zoom-range").value = map.getZoom(); });
+    document.getElementById("zoom-range").addEventListener("input", e => map.setZoom(Number(e.target.value)));
+    document.getElementById("zoom-in").addEventListener("click", () => map.zoomIn());
+    document.getElementById("zoom-out").addEventListener("click", () => map.zoomOut());
+    setTimeout(() => map.invalidateSize(), 100);
+  }
+
+  function navigate(name, push = true) {
+    if (!images[name]) name = "home";
+    pageImage.src = images[name];
+    pageImage.alt = "DOHAN 1st Anniversary Café — " + labels[name];
+    document.title = "DOHAN — " + labels[name];
+    homeButton.hidden = name === "home";
+    mapOverlay.style.display = name === "map" ? "block" : "none";
+    if (push) history.pushState({ page:name }, "", "#" + name);
+    if (name === "map") {
+      initMap();
+      setTimeout(() => map && map.invalidateSize(), 120);
+    }
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  document.querySelectorAll("[data-page]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      navigate(link.dataset.page);
+    });
+  });
+  window.addEventListener("popstate", event => {
+    const name = (event.state && event.state.page) || location.hash.slice(1) || "home";
+    navigate(name, false);
+  });
+  const initial = location.hash.slice(1);
+  navigate(images[initial] ? initial : "home", false);
+})();
+</script>
+</body>
+</html>
