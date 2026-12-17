@@ -2,112 +2,79 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d88d89">
-<title>DOHAN | 1st Anniversary Cafe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d98f8b">
+<title>DOHAN — 1st Anniversary Café</title>
+
 <style>
-:root{--wine:#702b3b;--rose:#d88d89;--cream:#f4e8d8;--nav:#ead0c9;--ink:#65584d;--navtext:#b36e6c}
+:root{--wine:#71343d;--rose:#d98f8b;--cream:#f5e9d8}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#e9dfd3}
-body{font-family:Georgia,"Noto Serif KR",serif;color:var(--ink);display:flex;justify-content:center}
-.app-shell{
-  position:relative;width:min(100vw,56.25dvh);height:min(177.7778vw,100dvh);
-  aspect-ratio:9/16;background:var(--cream);overflow:hidden;flex:none;
-  box-shadow:0 0 28px #5a453322;
+html,body{margin:0;width:100%;height:100%;background:#241719}
+body{overflow:auto;color:var(--wine);font-family:Georgia,"Times New Roman",serif}
+#stage{position:relative;width:1920px;height:1080px;margin:0 auto;overflow:hidden;background:var(--cream)}
+#page-image{display:block;width:1920px;height:1080px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.hotspot{position:absolute;z-index:10;display:block;background:transparent;border:0;outline:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.hotspot:hover,.hotspot:focus,.hotspot:focus-visible,.hotspot:active{background:transparent;border:0;outline:0;box-shadow:none}
+.logo-link{left:6.4%;top:0;width:13.5%;height:9.8%}
+.about-link{left:57.5%;top:0;width:11.7%;height:9.6%}
+.menu-link{left:72.7%;top:0;width:11.7%;height:9.6%}
+.map-link{left:86.4%;top:0;width:11.7%;height:9.6%}
+/* The supplied page designs already contain the HOME house icon at bottom-right. */
+.home-link{left:91.0%;top:88.7%;width:6.2%;height:9.0%}
+#map-overlay{display:none;position:absolute;z-index:5;left:6.25%;top:16.0%;width:42.55%;height:66.6%;overflow:hidden;border-radius:34px;background:#eadfce;box-shadow:0 3px 16px rgba(64,39,32,.10)}
+#map{width:100%;height:100%;border:0;display:block;background:#eadfce}
+.map-note{position:absolute;z-index:700;left:12px;bottom:12px;padding:7px 10px;border-radius:10px;background:rgba(255,250,244,.92);color:#6b4c48;font:11px/1.35 Arial,sans-serif;pointer-events:none}
+@media(max-width:1920px),(max-height:1080px){
+ #stage{margin:0;transform-origin:top left}
 }
-.fixed-topbar{
-  position:absolute;z-index:12;left:0;right:0;top:0;height:5.5%;
-  background:var(--rose) url('header-fixed.webp') center/100% 100% no-repeat;
-  pointer-events:none;
-}
-.page-scroll{
-  position:absolute;inset:0 0 7.2% 0;overflow-y:auto;overflow-x:hidden;
-  scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;background:var(--cream);
-  padding-bottom:4%;
-  scroll-padding-bottom:4%;
-}
-.page-scroll::-webkit-scrollbar{display:none}
-.page-image{display:block;width:100%;height:auto;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none}
-.page-scroll>.page-image,.page-scroll>.map-page{animation:pageEnter .24s cubic-bezier(.2,.75,.25,1) both}
-@keyframes pageEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-#homeLogo{position:absolute;z-index:14;left:3.5%;top:0;width:31%;height:5.5%;border:0;background:transparent;cursor:pointer}
-.home-button{position:absolute;z-index:14;right:5%;top:0;width:12%;height:5.5%;border:0;background:transparent;cursor:pointer}
-.bottom-nav{
-  position:absolute;z-index:10;left:0;right:0;bottom:0;height:7.2%;
-  display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
-  background:var(--nav);padding-bottom:env(safe-area-inset-bottom);
-}
-.bottom-nav button{
-  position:relative;height:100%;border:0;background:transparent;color:var(--navtext);
-  font:clamp(11px,2.55vw,17px) Georgia,serif;letter-spacing:.02em;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
-  transition:color .18s ease,opacity .18s ease;
-}
-.bottom-nav button:active{opacity:.72}
-.bottom-nav button.active{color:#a96565;font-weight:700}
-.bottom-nav button.active::before{
-  content:"";position:absolute;left:50%;top:-17px;transform:translateX(-50%);
-  width:54px;height:34px;background:var(--nav);
-  border-radius:50% 50% 0 0;pointer-events:none;
-}
-button:focus,button:focus-visible{outline:none}
-.map-page{position:relative;width:100%;background:var(--cream)}
-.map-frame{
-  /* page5.webp의 초록색 자리 경계에 맞춤: x=114, y=291, w=862, h=940 (1080×1745) */
-  position:absolute;left:10.5556%;top:16.6762%;width:79.8148%;height:53.8682%;
-  overflow:hidden;border-radius:4.2%;background:var(--cream);
-}
-.map-frame iframe{display:block;width:100%;height:100%;border:0}
-@media (min-width:700px){.app-shell{width:min(56.25dvh,520px)}}
-@media (prefers-reduced-motion:reduce){.page-scroll>.page-image,.page-scroll>.map-page{animation:none}.bottom-nav button{transition:none}}
 </style>
 </head>
 <body>
-<main class="app-shell" aria-label="DOHAN anniversary cafe app">
-  <section class="page-scroll" id="pageScroll" aria-live="polite"></section>
-  <div class="fixed-topbar" aria-hidden="true"></div>
-  <button id="homeLogo" aria-label="DOHAN 프로필로 이동" title="DOHAN"></button>
-  <button class="home-button" id="homeButton" aria-label="홈으로 이동" title="홈"></button>
-  <nav class="bottom-nav" aria-label="페이지 선택">
-    <button data-page="about">ABOUT</button><button data-page="menu">MENU</button><button data-page="map">MAP</button>
-  </nav>
+<main id="stage" aria-label="DOHAN 1st Anniversary Café website">
+ <img id="page-image" src="assets/home.webp" alt="DOHAN 1st Anniversary Café 메인 페이지">
+ <a class="hotspot logo-link" href="#profile" data-page="profile" aria-label="DOHAN 프로필 페이지로 이동"></a>
+ <a class="hotspot about-link" href="#about" data-page="about" aria-label="ABOUT 페이지로 이동"></a>
+ <a class="hotspot menu-link" href="#menu" data-page="menu" aria-label="MENU 페이지로 이동"></a>
+ <a class="hotspot map-link" href="#map" data-page="map" aria-label="MAP 페이지로 이동"></a>
+ <a class="hotspot home-link" href="#home" data-page="home" aria-label="메인 페이지로 이동" hidden></a>
+ <section id="map-overlay" aria-label="Google 지도 — 대전광역시 중구 은행동 65-5">
+  <iframe id="map"
+   title="Google 지도 — 세모네모, 대전광역시 중구 은행동 65-5"
+   src="https://maps.google.com/maps?q=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%80%ED%96%89%EB%8F%99%2065-5&z=18&output=embed"
+   loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+ </section>
 </main>
 <script>
-const pageScroll=document.getElementById('pageScroll');
-const homeLogo=document.getElementById('homeLogo');
-const homeButton=document.getElementById('homeButton');
-const tabs=[...document.querySelectorAll('.bottom-nav button')];
-
-function image(src,alt=''){
-  const el=document.createElement('img');el.className='page-image';el.src=src;el.alt=alt;return el;
-}
-function show(page){
-  pageScroll.replaceChildren();
-  pageScroll.scrollTo({top:0,behavior:'instant'});
-  tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===page));
-  /* DOHAN 로고는 모든 페이지에서 항상 클릭 가능하며 PROFILE로 이동 */
-  homeLogo.style.display='block';
-  homeButton.style.display=page==='home'?'none':'block';
-
-  if(page==='home') pageScroll.append(image('page1.webp','DOHAN 첫 번째 기념 카페 메인 페이지'));
-  else if(page==='profile') pageScroll.append(image('page2.webp','도한 프로필'));
-  else if(page==='about') pageScroll.append(image('page3.webp','초대장 및 카페 소개'));
-  else if(page==='menu') pageScroll.append(image('page4.webp','카페 메뉴 및 굿즈 세트'));
-  else if(page==='map'){
-    const wrap=document.createElement('div');wrap.className='map-page';
-    wrap.append(image('page5.webp','카페 위치 및 찾아오는 길'));
-    const map=document.createElement('div');map.className='map-frame';
-    map.innerHTML=`<iframe title="Google 지도 - 대전광역시 중구 은행동 65-5"
-      src="https://maps.google.com/maps?q=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%80%ED%96%89%EB%8F%99%2065-5&z=18&output=embed"
-      loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
-    wrap.append(map);pageScroll.append(wrap);
-  }
-}
-homeLogo.addEventListener('click',()=>show('profile'));
-homeButton.addEventListener('click',()=>show('home'));
-tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.page)));
-show('home');
+(() => {
+ const pageImages={home:"assets/home.webp",profile:"assets/profile.webp",about:"assets/about.webp",menu:"assets/menu.webp",map:"assets/map-background.webp"};
+ const pageNames={home:"메인 페이지",profile:"DOHAN 프로필",about:"ABOUT",menu:"MENU",map:"MAP"};
+ const image=document.getElementById("page-image");
+ const homeLink=document.querySelector(".home-link");
+ const mapOverlay=document.getElementById("map-overlay");
+ const destinationAddress="대전광역시 중구 은행동 65-5";
+ function navigate(name,push=true){
+  if(!pageImages[name])name="home";
+  image.src=pageImages[name];
+  image.alt="DOHAN 1st Anniversary Café — "+pageNames[name];
+  document.title="DOHAN — "+pageNames[name];
+  homeLink.hidden=name==="home";
+  mapOverlay.style.display=name==="map"?"block":"none";
+  if(push)history.pushState({page:name},"","#"+name);
+  // Google Maps is embedded directly in the existing map frame. Its native
+  // controls handle zooming and panning; all other page behavior is unchanged.
+  window.scrollTo(0,0);
+ }
+ document.querySelectorAll("[data-page]").forEach(link=>link.addEventListener("click",e=>{
+  e.preventDefault();navigate(link.dataset.page);
+ }));
+ window.addEventListener("popstate",e=>{
+  const name=(e.state&&e.state.page)||location.hash.slice(1)||"home";
+  navigate(name,false);
+ });
+ const initial=location.hash.slice(1);
+ navigate(pageImages[initial]?initial:"home",false);
+ // Keep the authored canvas at exactly 1920x1080; smaller browser windows can scroll.
+})();
 </script>
 </body>
 </html>
